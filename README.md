@@ -1,10 +1,10 @@
-# Guangfang Photos
+# Guangxue Photos
 
 一个基于 Next.js 构建的现代化照片直播应用。
 
 ## 项目简介
 
-Guangfang Photos 是一个现代化的照片直播平台，提供实时的照片展示和分享功能。支持照片展示、人脸检索（找自己）等功能。
+Guangxue Photos 是一个现代化的照片直播平台，提供实时的照片展示和分享功能。支持照片展示、人脸检索（找自己）等功能。
 
 ## 技术栈
 
