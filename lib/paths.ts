@@ -26,6 +26,13 @@ function resolveDir(envValue: string | undefined, fallback: string): string {
  */
 export const PHOTOS_DIR = resolveDir(process.env.PHOTOS_DIR, join(ROOT, 'photos_data'));
 
+/**
+ * 相册浏览人次持久化文件（JSON，按相册记录）。
+ * - 生产：`.env` 中 `VIEWS_FILE` 指向项目之外（如 `/home/gxwtf/gxphotos-data/views.json`）
+ * - 默认：`<项目>/data/views.json`（已在 .gitignore 中忽略）
+ */
+export const VIEWS_FILE = resolveDir(process.env.VIEWS_FILE, join(ROOT, 'data/views.json'));
+
 /** 相册元信息（小文件，仍留在 public 内，无需迁移） */
 export const INFO_DIR = join(ROOT, 'public/info');
 

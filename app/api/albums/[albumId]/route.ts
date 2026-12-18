@@ -5,6 +5,9 @@ import { getViewCount } from '@/lib/counter';
 
 const INFO_DIR = join(process.cwd(), 'public/info');
 
+// 浏览数会随时变化，禁止 Next 对 GET 路由做静态缓存
+export const dynamic = 'force-dynamic';
+
 export async function GET(
   _request: Request,
   { params }: { params: Promise<{ albumId: string }> }

@@ -57,3 +57,6 @@ public/thumbs
 
 # 开发期原图目录（项目根下、public 之外；生产用 PHOTOS_DIR 指向项目外）
 /photos_data/
+
+# 相册浏览数（VIEWS_FILE 默认路径；生产指向项目外）
+/data/

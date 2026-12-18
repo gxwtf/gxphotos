@@ -209,6 +209,7 @@ pnpm face:rebase     # 迁移旧索引里的照片路径（--dry-run 只看不�
 
 - `GET /api/albums` - 获取所有相册（按 `shootDate` 倒序）
 - `GET /api/albums/[albumId]` - 获取特定相册信息（含浏览数）
+- `POST /api/albums/[albumId]/view` - 记录一次该相册的浏览（人次 +1，返回最新浏览数）
 - `GET /api/albums/[albumId]/photos` - 获取相册中的所有照片（含 `shotDate`、`shotTime`）
 - `GET /api/albums/[albumId]/photos/[filename]/info` - 获取单张照片的大小、尺寸、拍摄时间、相机型号
 - `POST /api/albums/[albumId]/find` - 人脸搜索（找自己功能）
@@ -216,11 +217,14 @@ pnpm face:rebase     # 迁移旧索引里的照片路径（--dry-run 只看不�
 
 ## 浏览数
 
-相册详情页的「N 人次浏览」来自第三方计数器 [Counters](https://github.com/YangguangZhou/Counter)，通过 `POST /api/counter` 取值（返回 JSON `{"times": N}`，同时把这次访问计入）。
+相册详情页的「N 人次浏览」由本站服务端自己统计（本地 JSON 文件持久化），不依赖第三方服务。
 
-- 实现见 `lib/counter.ts`：超时 800ms，失败后 60s 内不再重试（期间显示 0），不会拖慢页面；
-- 需要换地址或自建时设置 `COUNTER_API`；
-- 上游不可用时页面显示 `0 人次浏览`，不影响其它功能，恢复后最迟 60s 自动恢复。
+- 每次打开相册详情页 = 1 人次：页面加载后调用 `POST /api/albums/[albumId]/view` 递增并返回最新值；`GET /api/albums/[albumId]` 只读当前值，不产生递增副作用；
+- 计数保存在 `VIEWS_FILE` 指定的 JSON 文件（`.env` 配置，默认 `data/views.json`；生产为 `/home/gxwtf/gxphotos-data/views.json`，放在项目外，避免被构建/部署复制）；
+- 实现见 `lib/counter.ts`：进程内串行递增 + 临时文件 rename 原子写入；文件损坏时备份为 `views.json.corrupt-<时间戳>` 并从 0 重新统计；
+- 新增相册默认从 0 开始，数字直接显示在详情页。
+
+接口：`POST /api/albums/[albumId]/view` 返回 `{ "id": "...", "viewCount": N }`；相册不存在（无 `info.json`）返回 404。
 
 ## 找自己功能
 
@@ -328,13 +332,14 @@ curl -X POST http://localhost:3000/api/albums/your-album-id/find \
 ### "找自己"提示相册索引不存在？
 执行 `pnpm face:build <相册名称>`；如果提示 `python: not found`，说明没激活虚拟环境。
 
-### 浏览数一直是 0？
-第三方计数器服务不可用时会这样，可以先确认上游是否正常：
+### 浏览数不增加？
+详情页加载后会请求 `POST /api/albums/<相册>/view`，可先用 curl 直接验证：
 
 ```bash
-curl -X POST https://counter.jerryz.com.cn/api/counter \
-  -H "Content-Type: application/json" -d '{"name": "test"}'
+curl -X POST http://127.0.0.1:3141/api/albums/<相册>/view
 ```
+
+接口正常但页面数字不更新时，检查浏览器是否拦截了该请求或控制台有脚本报错；接口报错时检查 `VIEWS_FILE` 所在目录/文件的读写权限（服务以 gxwtf 运行）。
 
 ### 如何部署？
 本项目依赖本地文件系统和一个常驻的 Python 人脸服务，不适合纯静态托管：

@@ -61,6 +61,17 @@ export default function AlbumDetailPage() {
 
         setAlbumInfo(info);
         setPhotos(photosData.photos || []);
+
+        // 打开详情页记 1 人次浏览（POST 失败不影响页面正常展示）
+        fetch(`/api/albums/${albumId}/view`, { method: 'POST' })
+          .then((res) => (res.ok ? res.json() : null))
+          .then((data: { viewCount?: unknown } | null) => {
+            if (data && typeof data.viewCount === 'number') {
+              const viewCount = data.viewCount;
+              setAlbumInfo((prev) => (prev ? { ...prev, viewCount } : prev));
+            }
+          })
+          .catch(() => {});
       } catch (error) {
         console.error('Error fetching album:', error);
       } finally {
