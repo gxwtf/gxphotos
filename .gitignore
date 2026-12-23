@@ -60,3 +60,7 @@ public/thumbs
 
 # 相册浏览数（VIEWS_FILE 默认路径；生产指向项目外）
 /data/
+
+# Python 字节码缓存
+__pycache__/
+*.pyc
